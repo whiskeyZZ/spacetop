@@ -1,0 +1,134 @@
+from textual.app import App, ComposeResult
+from textual.widget import Widget
+from textual.theme import Theme
+from textual.containers import Horizontal
+from issdata import ISSData, getISSData
+
+
+class ISSWidget(Widget):
+
+
+    def on_mount(self):
+        self.styles.border = ("heavy", "white")
+        self.border_title = "ISS Live"
+        self.styles.width = "auto"
+        self.styles.height = "auto"
+        self.styles.padding = (1, 2)
+        self.styles.text_align = "center"
+
+    def render(self):
+        return getISSData().render_grid()
+
+class PositionWidget(Widget):
+ 
+    def on_mount(self):
+        self.styles.border = ("heavy", "white")
+        self.border_title = "Position"
+        self.styles.width = "auto"
+        self.styles.height = "auto"
+        self.styles.padding = (1, 2)
+
+    def render(self):
+        return f"Latitude:  {getISSData().lat}\nLongitude: {getISSData().lon}"
+
+class AltitudeWidget(Widget):
+
+    def on_mount(self):
+        self.styles.border = ("heavy", "white")
+        self.border_title = "Altitude"
+        self.styles.width = "auto"
+        self.styles.height = "auto"
+        self.styles.padding = (1, 2)
+
+    def render(self):
+        return f"{getISSData().alt}km\n "
+
+class VelocityWidget(Widget):
+
+    def on_mount(self):
+        self.styles.border = ("heavy", "white")
+        self.border_title = "Velocity"
+        self.styles.width = "auto"
+        self.styles.height = "auto"
+        self.styles.padding = (1, 2)
+
+    def render(self):
+        return f"{getISSData().vel}km/h\n "
+
+class VisibilityWidget(Widget):
+
+    def on_mount(self):
+        self.styles.border = ("heavy", "white")
+        self.border_title = "Visibility"
+        self.styles.width = "auto"
+        self.styles.height = "auto"
+        self.styles.padding = (1, 2)
+
+    def render(self):
+        return f"{getISSData().vis}    \n "
+
+class CountryWidget(Widget):
+
+    def on_mount(self):
+        self.styles.border = ("heavy", "white")
+        self.border_title = "Country"
+        self.styles.width = "auto"
+        self.styles.height = "auto"
+        self.styles.padding = (1, 2)
+
+    def render(self):
+        return f"{getISSData().country}     \n "
+
+class RocketWidget(Widget):
+    def on_mount(self):
+        self.styles.border = ("heavy", "white")
+        self.styles.width = "auto"
+        self.styles.height = "auto"
+
+    def render(self):
+        return "⋆｡ﾟ🪐｡\n⋆｡ ﾟ☾\n ﾟ｡\n   🔭"
+
+
+
+class SpaceTopApp(App):
+
+    BINDINGS = []
+
+    spacetheme = Theme(
+        name="spacetheme",
+        primary="#485789",
+        background="#050B19",
+        surface="#050B19"
+    )
+    
+    async def on_mount(self):
+
+        await getISSData().get_data()
+        self.set_interval(5.0, self.update_data)
+        self.register_theme(self.spacetheme)
+        self.theme = "spacetheme"
+
+    async def update_data(self):
+        await getISSData().get_data()
+        
+        self.query_one(ISSWidget).refresh()
+        self.query_one(PositionWidget).refresh()
+        self.query_one(AltitudeWidget).refresh()
+        self.query_one(VisibilityWidget).refresh()
+        self.query_one(CountryWidget).refresh()
+
+    def compose(self) -> ComposeResult:
+        yield ISSWidget()
+        with Horizontal():
+            yield PositionWidget()
+            yield AltitudeWidget()
+            yield VelocityWidget()
+            yield VisibilityWidget()
+            yield CountryWidget()
+            yield RocketWidget()
+
+
+
+if __name__ == "__main__":
+    app = SpaceTopApp()    
+    app.run()
