@@ -1,3 +1,6 @@
 textual
 requests
 geopy
+bs4
+Pillow
+textual-image

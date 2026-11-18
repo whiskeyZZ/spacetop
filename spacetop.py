@@ -1,7 +1,8 @@
 from textual.app import App, ComposeResult
 from textual.widget import Widget
 from textual.theme import Theme
-from textual.containers import Horizontal
+from textual.containers import Horizontal, Vertical
+from textual_image.widget import Image
 from issdata import ISSData, getISSData
 
 
@@ -41,7 +42,7 @@ class AltitudeWidget(Widget):
         self.styles.padding = (1, 2)
 
     def render(self):
-        return f"{getISSData().alt}km\n"
+        return f"{str(getISSData().alt)[:15]}km\n"
 
 class VelocityWidget(Widget):
 
@@ -95,10 +96,21 @@ class SpaceTimeWidget(Widget):
         self.border_title = "Time in Space"
         self.styles.width = "25"
         self.styles.height = "auto"
-        #self.styles.padding = (1, 2)
     
     def render(self):
         return f"{getISSData().years.rjust(3)} years\n{getISSData().months.rjust(3)} months\n{getISSData().days.rjust(3)} days"
+
+class PatchWidget(Widget):
+ 
+    def on_mount(self):
+        self.styles.border = ("heavy", "white")
+        self.border_title = "Mission"
+        self.styles.width = "25"
+        self.styles.height = "12"
+        self.styles.padding = (1, 2)
+        
+    def compose(self) -> ComposeResult:
+        yield Image(getISSData().patch_image)
 
 
 
@@ -126,6 +138,7 @@ class SpaceTopApp(App):
         self.set_interval(5.0, self.update_data)
         self.register_theme(self.spacetheme)
         self.theme = "spacetheme"
+        
 
     async def update_data(self):
         await getISSData().get_data()
@@ -139,7 +152,9 @@ class SpaceTopApp(App):
     def compose(self) -> ComposeResult:
         with Horizontal(classes="top-row"):
             yield ISSWidget()
-            yield SpaceTimeWidget()
+            with Vertical():
+                yield PatchWidget()
+                yield SpaceTimeWidget()
         with Horizontal():
             yield PositionWidget()
             yield AltitudeWidget()
