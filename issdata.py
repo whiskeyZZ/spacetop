@@ -3,6 +3,7 @@ import os
 import requests
 import re
 from geopy.geocoders import Nominatim
+from datetime import date
 
 class ISSData:
 
@@ -16,6 +17,7 @@ class ISSData:
         self.vis = ""
         self.geolocator = Nominatim(user_agent="my_geopy")
         self.country = ""
+        self.years, self.months, self.days = self.calc_space_time()
 
     async def get_data(self):
         try:
@@ -52,6 +54,16 @@ class ISSData:
 
     def render_grid(self) -> str:
         return "\n".join("".join(row) for row in self.world_grid)
+
+    def calc_space_time(self):
+        launchdate = date(1998, 11, 20)
+        days_delta = date.today() - launchdate
+        total_days = days_delta.days
+        years = total_days // 365
+        left_days = total_days % 365
+        months = left_days // 12
+        days = left_days % 12
+        return str(years), str(months), str(days)
 
 
 issdata = ISSData()

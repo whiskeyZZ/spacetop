@@ -24,7 +24,7 @@ class PositionWidget(Widget):
     def on_mount(self):
         self.styles.border = ("heavy", "white")
         self.border_title = "Position"
-        self.styles.width = "auto"
+        self.styles.width = "33"
         self.styles.height = "auto"
         self.styles.padding = (1, 2)
 
@@ -36,48 +36,48 @@ class AltitudeWidget(Widget):
     def on_mount(self):
         self.styles.border = ("heavy", "white")
         self.border_title = "Altitude"
-        self.styles.width = "auto"
+        self.styles.width = "23"
         self.styles.height = "auto"
         self.styles.padding = (1, 2)
 
     def render(self):
-        return f"{getISSData().alt}km\n "
+        return f"{getISSData().alt}km\n"
 
 class VelocityWidget(Widget):
 
     def on_mount(self):
         self.styles.border = ("heavy", "white")
         self.border_title = "Velocity"
-        self.styles.width = "auto"
+        self.styles.width = "25"
         self.styles.height = "auto"
         self.styles.padding = (1, 2)
 
     def render(self):
-        return f"{getISSData().vel}km/h\n "
+        return f"{getISSData().vel}km/h\n"
 
 class VisibilityWidget(Widget):
 
     def on_mount(self):
         self.styles.border = ("heavy", "white")
         self.border_title = "Visibility"
-        self.styles.width = "auto"
+        self.styles.width = "17"
         self.styles.height = "auto"
         self.styles.padding = (1, 2)
 
     def render(self):
-        return f"{getISSData().vis}    \n "
+        return f"{getISSData().vis}\n "
 
 class CountryWidget(Widget):
 
     def on_mount(self):
         self.styles.border = ("heavy", "white")
         self.border_title = "Country"
-        self.styles.width = "auto"
+        self.styles.width = "20"
         self.styles.height = "auto"
         self.styles.padding = (1, 2)
 
     def render(self):
-        return f"{getISSData().country}     \n "
+        return f"{getISSData().country}\n "
 
 class RocketWidget(Widget):
     def on_mount(self):
@@ -88,11 +88,23 @@ class RocketWidget(Widget):
     def render(self):
         return "⋆｡ﾟ🪐｡\n⋆｡ ﾟ☾\n ﾟ｡\n   🔭"
 
+class SpaceTimeWidget(Widget):
+    
+    def on_mount(self):
+        self.styles.border = ("heavy", "white")
+        self.border_title = "Time in Space"
+        self.styles.width = "25"
+        self.styles.height = "auto"
+        #self.styles.padding = (1, 2)
+    
+    def render(self):
+        return f"{getISSData().years.rjust(3)} years\n{getISSData().months.rjust(3)} months\n{getISSData().days.rjust(3)} days"
+
 
 
 class SpaceTopApp(App):
 
-    BINDINGS = []
+    BINDINGS = [("q", "quit")]
 
     spacetheme = Theme(
         name="spacetheme",
@@ -100,6 +112,13 @@ class SpaceTopApp(App):
         background="#050B19",
         surface="#050B19"
     )
+
+    CSS = """
+    .top-row {
+        min-height: 34;
+    }
+
+    """
     
     async def on_mount(self):
 
@@ -118,7 +137,9 @@ class SpaceTopApp(App):
         self.query_one(CountryWidget).refresh()
 
     def compose(self) -> ComposeResult:
-        yield ISSWidget()
+        with Horizontal(classes="top-row"):
+            yield ISSWidget()
+            yield SpaceTimeWidget()
         with Horizontal():
             yield PositionWidget()
             yield AltitudeWidget()
