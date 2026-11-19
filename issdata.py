@@ -2,26 +2,29 @@ import math
 import os
 import requests
 import re
+import json
 from geopy.geocoders import Nominatim
 from datetime import date
 from bs4 import BeautifulSoup
 from PIL import Image
-from io import BytesIO
 
 class ISSData:
 
     def __init__(self):
         self.session = requests.Session()
         self.world_grid = self.load_ascii_map()
+        self.width_world = len(self.world_grid[0])
+        self.heigth_world = len(self.world_grid)
         self.lat = 0.0
         self.lon = 0.0
         self.alt = 0.0
         self.vel = 0.0
         self.vis = ""
+        self.iss_ascii = "|-|-|"
         self.geolocator = Nominatim(user_agent="my_geopy")
         self.country = ""
         self.years, self.months, self.days = self.calc_space_time()
-        self.patch_image = self.scrap_wikipedia()
+        self.patch_image = self.load_patch()
 
     async def get_data(self):
         try:
@@ -31,6 +34,9 @@ class ISSData:
             self.alt = req["altitude"]
             self.vel = req["velocity"]
             self.vis = req["visibility"]
+            
+            self.show_iss()
+            
             found_country = True
             try:
                 location = self.geolocator.reverse(str(self.lat)[:-6] + "," + str(self.lon)[:-6], language="en")
@@ -47,6 +53,14 @@ class ISSData:
         except:
             pass
 
+    def show_iss(self):
+        col = int((self.lon + 180.0) / 360.0 * self.width_world)
+        row = int((90.0 - self.lat) / 180.0 * self.heigth_world)
+        self.world_grid = self.load_ascii_map()
+        i = 0
+        for c in self.iss_ascii:    
+            self.world_grid[row][col+i] = c
+            i += 1
 
     def load_ascii_map(self) -> list[list[str]]:
         with open('world.txt', 'r') as world:
@@ -78,16 +92,24 @@ class ISSData:
         soup = BeautifulSoup(page.content, 'html.parser')
         container = soup.find(id="mwDPA")
         a_tags = container.find_all('a')
-        patch_url = container.find(id="mwDQg").get("resource").replace("File:", "Special:FilePath/")
         content = ""
         for a in a_tags:
             content += a.text + "\n"
+        
 
-        response = requests.get(patch_url, headers={"User-Agent": "Python image downloader"})
-        response.raise_for_status()
+    def load_patch(self):
+        with open("missions.json", "r") as file:
+            missions = json.load(file)
+        mission_number = ""
+        for m in missions:
+            if date.fromisoformat(m["enddate"]) >= date.today():
+                mission_number = m["number"]
 
-        patch_image = Image.open(BytesIO(response.content)).convert("RGBA").resize((200, 200))
-        return patch_image 
+        if mission_number != "":
+            patch_image = Image.open("mission_" + mission_number + ".png").resize((200, 200))
+            return patch_image
+
+        return Image.open("iss.png").resize((200,200))
 
 
 issdata = ISSData()

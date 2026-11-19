@@ -3,7 +3,10 @@ from textual.widget import Widget
 from textual.theme import Theme
 from textual.containers import Horizontal, Vertical
 from textual_image.widget import Image
+from textual.color import Color
+from PIL import Image as PILImage
 from issdata import ISSData, getISSData
+from rich.text import Text
 
 
 class ISSWidget(Widget):
@@ -18,7 +21,15 @@ class ISSWidget(Widget):
         self.styles.text_align = "center"
 
     def render(self):
-        return getISSData().render_grid()
+        map = getISSData().render_grid()
+        t = Text()
+        for c in map:
+            if c == "|" or c == "-":
+                t.append(c, style="#ffffff")
+            else:
+                t.append(c)
+
+        return t
 
 class PositionWidget(Widget):
  
@@ -98,7 +109,7 @@ class SpaceTimeWidget(Widget):
         self.styles.height = "auto"
     
     def render(self):
-        return f"{getISSData().years.rjust(3)} years\n{getISSData().months.rjust(3)} months\n{getISSData().days.rjust(3)} days"
+        return f" {getISSData().years.rjust(3)} years\n {getISSData().months.rjust(3)} months\n {getISSData().days.rjust(3)} days"
 
 class PatchWidget(Widget):
  
@@ -110,9 +121,22 @@ class PatchWidget(Widget):
         self.styles.padding = (1, 2)
         
     def compose(self) -> ComposeResult:
-        yield Image(getISSData().patch_image)
+        bg = Color.parse(self.screen.styles.background.hex)
+        img = getISSData().patch_image.convert("RGBA")
+        base = PILImage.new("RGBA", img.size, (bg.r, bg.g, bg.b, 255))
+        flattened = PILImage.alpha_composite(base, img).convert("RGB")
+        yield Image(flattened)
 
+class AstronautWidget(Widget):
 
+    def on_mount(self):
+        self.styles.border = ("heavy", "white")
+        self.border_title = "Astronauts"
+        self.styles.width = "25"
+        self.styles.height = "30"
+
+    def render(self):
+        return f""
 
 class SpaceTopApp(App):
 
@@ -155,6 +179,7 @@ class SpaceTopApp(App):
             with Vertical():
                 yield PatchWidget()
                 yield SpaceTimeWidget()
+                yield AstronautWidget()
         with Horizontal():
             yield PositionWidget()
             yield AltitudeWidget()
