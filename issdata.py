@@ -4,7 +4,7 @@ import requests
 import re
 import json
 from geopy.geocoders import Nominatim
-from datetime import date
+from datetime import date, datetime
 from bs4 import BeautifulSoup
 from PIL import Image
 
@@ -25,6 +25,7 @@ class ISSData:
         self.country = ""
         self.years, self.months, self.days = self.calc_space_time()
         self.patch_image = self.load_patch()
+        self.crew = self.scrap_wikipedia()
 
     async def get_data(self):
         try:
@@ -57,9 +58,12 @@ class ISSData:
         col = int((self.lon + 180.0) / 360.0 * self.width_world)
         row = int((90.0 - self.lat) / 180.0 * self.heigth_world)
         self.world_grid = self.load_ascii_map()
-        i = 0
+        i = -2
         for c in self.iss_ascii:    
-            self.world_grid[row][col+i] = c
+            if col+i < self.width_world:
+                self.world_grid[row][col+i] = c
+            else:
+                self.world_grid[row][col+i-self.width_world] = c
             i += 1
 
     def load_ascii_map(self) -> list[list[str]]:
@@ -90,11 +94,27 @@ class ISSData:
         }
         page = requests.get(url, headers=headers)
         soup = BeautifulSoup(page.content, 'html.parser')
-        container = soup.find(id="mwDPA")
-        a_tags = container.find_all('a')
-        content = ""
-        for a in a_tags:
-            content += a.text + "\n"
+        crew = ""
+        date_pattern = "[0-9]{1,2}\\s[a-zA-Z]*\\s[0-9]{4}"
+        id_dict = [
+            {"id_flight": "mwDRc", "id_astr": "mwDQk", "dep": True},
+            {"id_flight": "mwDSs", "id_astr": "mwDR0", "dep": True},
+            {"id_flight": "mwDT4", "id_astr": "mwDTI", "dep": False},
+            {"id_flight": "mwDU4", "id_astr": "mwDUU", "dep": False},
+
+        ]
+        for d in id_dict:
+            match = re.search(date_pattern, soup.find(id=d["id_flight"]).text)
+            if match:
+                flight = match.group()
+                date_flight = datetime.strptime(flight, "%d %B %Y").date()
+                if (date.today() <= date_flight and d["dep"] == True) or (date.today() > date_flight and d["dep"] == False):
+                    astronauts_container = soup.find(id=d["id_astr"])
+                    a_tags = astronauts_container.find_all('a')
+                    for a in a_tags:
+                        crew_member = re.sub("\\[.*]", "(Commander)", a.text)
+                        crew += crew_member + "\n"
+        return crew
         
 
     def load_patch(self):
