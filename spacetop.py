@@ -166,7 +166,9 @@ class SpaceTopApp(App):
     .top-row {
         min-height: 34;
     }
-
+    .container {
+        padding-left: 3;
+    }
     """
     
     async def on_mount(self):
@@ -187,20 +189,21 @@ class SpaceTopApp(App):
         self.query_one(CountryWidget).refresh()
 
     def compose(self) -> ComposeResult:
-        with Horizontal(classes="top-row"):
-            yield ISSWidget()
-            with Vertical():
-                yield PatchWidget()
-                yield SpaceTimeWidget()
-                yield CrewWidget()
-        with Horizontal():
-            yield PositionWidget()
-            yield AltitudeWidget()
-            yield VelocityWidget()
-            yield VisibilityWidget()
-            yield CountryWidget()
-            yield RocketWidget()
-            yield StarWidget()
+        with Vertical(classes="container"):
+            with Horizontal(classes="top-row"):
+                yield ISSWidget()
+                with Vertical():
+                    yield PatchWidget()
+                    yield SpaceTimeWidget()
+                    yield CrewWidget()
+            with Horizontal():
+                yield PositionWidget()
+                yield AltitudeWidget()
+                yield VelocityWidget()
+                yield VisibilityWidget()
+                yield CountryWidget()
+                yield RocketWidget()
+                yield StarWidget()
 
 
 
