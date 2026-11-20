@@ -100,6 +100,15 @@ class RocketWidget(Widget):
     def render(self):
         return "⋆｡ﾟ🪐｡\n⋆｡ ﾟ☾\n ﾟ｡\n   🔭"
 
+class StarWidget(Widget):
+    def on_mount(self):
+        self.styles.border = ("heavy", "white")
+        self.styles.width = "25"
+        self.styles.height = "auto"
+
+    def render(self):
+        return "಄ ⋆｡ﾟ🪐｡⋆｡ ﾟ☾ ﾟ｡⋆₊ 🌀⊹⭑\n˚☽˚.⋆ 🚀. ݁₊ ⊹ .🌙 ݁˖ . ݁  \n✨ 🌑  🌒  🌓  🌔  🌕 ⊹\n☾☼ . ܁₊ ⊹ . ܁🌌˖ . ܁ 💫"
+
 class SpaceTimeWidget(Widget):
     
     def on_mount(self):
@@ -191,6 +200,7 @@ class SpaceTopApp(App):
             yield VisibilityWidget()
             yield CountryWidget()
             yield RocketWidget()
+            yield StarWidget()
 
 
 
