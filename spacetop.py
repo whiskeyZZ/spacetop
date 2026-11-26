@@ -7,6 +7,8 @@ from textual.color import Color
 from PIL import Image as PILImage
 from issdata import ISSData, getISSData
 from rich.text import Text
+from rich import cells
+import os
 
 
 class ISSWidget(Widget):
@@ -136,6 +138,8 @@ class PatchWidget(Widget):
         base = PILImage.new("RGBA", img.size, (bg.r, bg.g, bg.b, 255))
         flattened = PILImage.alpha_composite(base, img).convert("RGB")
         img_widget = Image(flattened)
+        img_widget.styles.width = 16
+        img_widget.styles.height = 8
         yield img_widget
 
 class CrewWidget(Widget):
@@ -205,8 +209,7 @@ class SpaceTopApp(App):
                 yield RocketWidget()
                 yield StarWidget()
 
-
-
 if __name__ == "__main__":
+
     app = SpaceTopApp()    
     app.run()
