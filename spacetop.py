@@ -43,7 +43,7 @@ class PositionWidget(Widget):
         self.styles.padding = (1, 2)
 
     def render(self):
-        return f"Latitude:  {getISSData().lat}\nLongitude: {getISSData().lon}"
+        return f"Latitude:  {str(getISSData().lat)[:17]}\nLongitude: {str(getISSData().lon)[:17]}"
 
 class AltitudeWidget(Widget):
 
